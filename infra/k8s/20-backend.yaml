@@ -26,6 +26,10 @@ spec:
       labels:
         app: backend
     spec:
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        runAsNonRoot: true
       containers:
         - name: backend
           # 로컬에서 docker build -t dealflow-backend:local ./backend 로 만든 이미지
