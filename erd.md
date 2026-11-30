@@ -1,6 +1,6 @@
 # deal-flow ERD
 
-딜 관리 시스템의 테이블 구조입니다. GitHub에서 열면 아래 Mermaid 코드가 그림으로 보입니다.
+딜 관리 시스템의 테이블 구조입니다.
 
 ```mermaid
 erDiagram
