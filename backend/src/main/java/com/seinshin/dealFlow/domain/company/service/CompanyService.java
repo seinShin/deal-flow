@@ -30,7 +30,7 @@ public class CompanyService {
         String bizRegNo = cond.bizRegNo() == null ? null : normalize(cond.bizRegNo());
         String name = (cond.name() == null || cond.name().isBlank()) ? null : cond.name().trim();
         return PageResponse.from(
-                companyRepository.search(name, bizRegNo, String.valueOf(cond.companyType()), pageable)
+                companyRepository.search(name, bizRegNo, cond.companyType(), pageable)
                         .map(CompanyResponse::from)
         );
     }

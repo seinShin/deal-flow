@@ -1,6 +1,7 @@
 package com.seinshin.dealFlow.domain.company.repository;
 
 import com.seinshin.dealFlow.domain.company.entity.Company;
+import com.seinshin.dealFlow.domain.company.entity.CompanyType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,6 +29,6 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
             """)
     Page<Company> search(@Param("name") String name,
                          @Param("bizRegNo") String bizRegNo,
-                         @Param("companyType") String companyType,
+                         @Param("companyType") CompanyType companyType,
                          Pageable pageable);
 }
