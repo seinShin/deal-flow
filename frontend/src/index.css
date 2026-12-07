@@ -1,111 +1,58 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+/* 와이어프레임과 같은 톤의 기본 스타일. 디자인은 기능이 다 된 뒤에 다듬는다. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 14px; color: #18181b; background: #f4f4f5; }
+button, input, select, textarea { font: inherit; }
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+.header { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 24px; background: #fff; border-bottom: 1px solid #d4d4d8; }
+.logo { font-weight: 700; font-size: 16px; }
+.user { color: #52525b; font-size: 13px; }
+.body { flex: 1; display: flex; flex-wrap: wrap; }
+.sidebar { flex: 0 0 200px; padding: 16px 12px; background: #fff; border-right: 1px solid #d4d4d8; display: flex; flex-direction: column; gap: 4px; }
+.sidebar a { padding: 12px; border-radius: 6px; color: #18181b; text-decoration: none; }
+.sidebar a.active { background: #e4e4e7; font-weight: 500; }
+.content { flex: 1; min-width: 0; padding: 24px; }
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+.page { display: flex; flex-direction: column; gap: 16px; }
+.page-title, .panel-title { display: flex; align-items: center; gap: 10px; }
+.page-title h1 { margin: 0; font-size: 22px; }
+.panel-title h2 { margin: 0; font-size: 16px; }
+.screen-id { font-size: 12px; color: #3f3f46; border: 1px solid #a1a1aa; border-radius: 4px; padding: 2px 6px; }
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
+.panel { background: #fff; border: 1px solid #d4d4d8; border-radius: 8px; padding: 16px; }
+.search { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; align-items: end; }
+.split { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.list { flex: 2 1 520px; min-width: 0; padding: 0; overflow: hidden; }
+.form { flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+.field { display: flex; flex-direction: column; gap: 6px; color: #3f3f46; font-size: 13px; }
+.field em { color: #b91c1c; font-style: normal; }
+.field input, .field select, .field textarea { height: 40px; padding: 0 10px; border: 1px solid #a1a1aa; border-radius: 6px; background: #fff; color: #18181b; }
+.field textarea { height: auto; padding: 10px; }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: #b91c1c; }
+.field-error, .form-error { color: #b91c1c; font-size: 12px; margin: 0; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+.actions { display: flex; gap: 8px; justify-content: flex-end; }
+.btn { height: 44px; padding: 0 16px; border: 1px solid #a1a1aa; border-radius: 6px; background: #fff; color: #18181b; cursor: pointer; }
+.btn.primary { border: none; background: #2563eb; color: #fff; font-weight: 500; }
+.btn.outline { border-color: #2563eb; color: #1d4ed8; font-weight: 500; }
+.btn.danger { border-color: #b91c1c; color: #b91c1c; }
+.btn.small { height: 32px; padding: 0 10px; font-size: 13px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+.toolbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 620px; border-collapse: collapse; }
+th { text-align: left; padding: 10px 12px; background: #f4f4f5; border-top: 1px solid #d4d4d8; border-bottom: 1px solid #d4d4d8; color: #3f3f46; font-weight: 500; font-size: 13px; }
+td { padding: 10px 12px; border-bottom: 1px solid #e4e4e7; font-size: 13px; }
+td.right { text-align: right; }
+td.empty { text-align: center; color: #52525b; padding: 32px; }
+tr.selected td { background: #eff6ff; }
+.link { border: none; background: none; padding: 0; color: #1d4ed8; cursor: pointer; text-align: left; }
+.link:hover { text-decoration: underline; }
 
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+.pagination { display: flex; justify-content: center; gap: 4px; padding: 12px; }
+.pagination button { width: 36px; height: 36px; border: 1px solid #d4d4d8; border-radius: 6px; background: #fff; cursor: pointer; }
+.pagination button.current { border: none; background: #18181b; color: #fff; }
+.pagination button:disabled { opacity: 0.4; cursor: default; }
