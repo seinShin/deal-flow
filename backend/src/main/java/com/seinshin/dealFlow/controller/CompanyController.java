@@ -45,6 +45,7 @@ public class CompanyController {
     }
 
     /** 등록 성공 시 201 Created + Location 헤더 */
+    @PostMapping
     public ResponseEntity<CompanyResponse> create(@Valid @RequestBody CompanyRequest req){
         CompanyResponse companyResponse = companyService.create(req);
         return ResponseEntity.created(URI.create("/api/companies/" + companyResponse.id())).body(companyResponse);
