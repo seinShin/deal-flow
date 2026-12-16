@@ -20,6 +20,12 @@ public enum ErrorCode {
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다."),
 
+    // ===== 인증/권한 (2단계) =====
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "로그인이 만료되었습니다. 다시 로그인해 주세요."),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "이 작업을 할 권한이 없습니다."),
+
     // ===== 거래상대방 (1단계에서 사용) =====
     COMPANY_NOT_FOUND(HttpStatus.NOT_FOUND, "거래상대방을 찾을 수 없습니다."),
     DUPLICATE_BIZ_REG_NO(HttpStatus.CONFLICT, "이미 등록된 사업자등록번호입니다.");

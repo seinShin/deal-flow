@@ -14,3 +14,7 @@ management:
     web:
       exposure:
         include: health
+
+jwt:
+  secret: ${JWT_SECRET:local-dev-secret-key-please-change-0123456789}
+  expiration-minutes: 60

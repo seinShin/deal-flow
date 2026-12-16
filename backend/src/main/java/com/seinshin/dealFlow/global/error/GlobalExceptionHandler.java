@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -65,7 +66,18 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(ErrorCode.METHOD_NOT_ALLOWED));
     }
 
-    /** 6) 그 밖의 예상 못 한 예외 → 500. 상세 내용은 로그에만 남기고 응답에는 숨긴다 */
+    /**
+     * 6) 권한 없음 (2단계 추가).
+     * URL 규칙에서 막히는 경우는 RestAccessDeniedHandler가 처리하고,
+     * 나중에 메서드 단위 권한(@PreAuthorize)을 쓸 때는 여기로 온다. 없으면 아래 7)에 걸려 500이 된다.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException e){
+        return ResponseEntity.status(ErrorCode.FORBIDDEN.getStatus())
+                .body(ErrorResponse.of(ErrorCode.FORBIDDEN));
+    }
+
+    /** 7) 그 밖의 예상 못 한 예외 → 500. 상세 내용은 로그에만 남기고 응답에는 숨긴다 */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
         log.error("Unexpected error", e);

@@ -1,0 +1,128 @@
+### =====================================================
+### 인증/권한 검증 시나리오 (2단계)
+### 위에서부터 순서대로 ▶ 실행하세요. 테스트 계정은 앱 시작 시 자동으로 만들어집니다.
+### =====================================================
+
+@host = http://localhost:8080
+
+### 1. 토큰 없이 목록 조회 → 401 UNAUTHORIZED
+GET {{host}}/api/companies
+
+> {%
+  client.test("401", () => client.assert(response.status === 401));
+  client.test("UNAUTHORIZED", () => client.assert(response.body.code === "UNAUTHORIZED"));
+%}
+
+### 2. health 는 토큰 없이 열려 있어야 함 (쿠버네티스 프로브용) → 200
+GET {{host}}/actuator/health
+
+> {%
+  client.test("200", () => client.assert(response.status === 200));
+%}
+
+### 3. 비밀번호 틀림 → 401 INVALID_CREDENTIALS
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "manager", "password": "wrong" }
+
+> {%
+  client.test("401", () => client.assert(response.status === 401));
+  client.test("INVALID_CREDENTIALS", () => client.assert(response.body.code === "INVALID_CREDENTIALS"));
+%}
+
+### 4. 위조된 토큰 → 401
+GET {{host}}/api/companies
+Authorization: Bearer this.is.not-a-valid-token
+
+> {%
+  client.test("401", () => client.assert(response.status === 401));
+%}
+
+### 5. 조회자(viewer) 로그인
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "viewer", "password": "viewer1234!" }
+
+> {%
+  client.test("200", () => client.assert(response.status === 200));
+  client.global.set("viewerToken", response.body.accessToken);
+%}
+
+### 6. 조회자: 목록 조회는 가능 → 200
+GET {{host}}/api/companies
+Authorization: Bearer {{viewerToken}}
+
+> {%
+  client.test("200", () => client.assert(response.status === 200));
+%}
+
+### 7. 조회자: 등록은 불가 → 403 FORBIDDEN
+POST {{host}}/api/companies
+Authorization: Bearer {{viewerToken}}
+Content-Type: application/json
+
+{ "name": "권한 테스트", "bizRegNo": "5555555555", "companyType": "SMALL" }
+
+> {%
+  client.test("403", () => client.assert(response.status === 403));
+  client.test("FORBIDDEN", () => client.assert(response.body.code === "FORBIDDEN"));
+%}
+
+### 8. 담당자(manager) 로그인
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "manager", "password": "manager1234!" }
+
+> {%
+  client.global.set("managerToken", response.body.accessToken);
+%}
+
+### 9. 담당자: 등록 가능 → 201
+POST {{host}}/api/companies
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{ "name": "권한 테스트", "bizRegNo": "5555555555", "companyType": "SMALL" }
+
+> {%
+  client.test("201", () => client.assert(response.status === 201));
+  client.global.set("permCompanyId", response.body.id);
+%}
+
+### 10. 담당자: 삭제는 불가 → 403
+DELETE {{host}}/api/companies/{{permCompanyId}}
+Authorization: Bearer {{managerToken}}
+
+> {%
+  client.test("403", () => client.assert(response.status === 403));
+%}
+
+### 11. 관리자(admin) 로그인
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "admin", "password": "admin1234!" }
+
+> {%
+  client.global.set("adminToken", response.body.accessToken);
+%}
+
+### 12. 관리자: 삭제 가능 → 204 (9번에서 만든 데이터 정리)
+DELETE {{host}}/api/companies/{{permCompanyId}}
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("204", () => client.assert(response.status === 204));
+%}
+
+### 13. 내 정보 → 200, 역할 확인
+GET {{host}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("200", () => client.assert(response.status === 200));
+  client.test("ADMIN", () => client.assert(response.body.role === "ADMIN"));
+%}

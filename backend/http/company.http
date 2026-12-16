@@ -1,0 +1,154 @@
+### =====================================================
+### 거래상대방 API 검증 시나리오
+### IntelliJ에서 이 파일을 열고 각 요청 왼쪽의 ▶ 를 위에서부터 차례로 누르세요.
+### (백엔드 실행 + compose DB가 떠 있어야 합니다)
+### =====================================================
+
+@host = http://localhost:8080
+
+### 0. 관리자로 로그인 → 토큰 저장 (2단계부터 모든 요청에 토큰이 필요)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "admin", "password": "admin1234!" }
+
+> {%
+  client.test("로그인 200", () => client.assert(response.status === 200));
+  client.global.set("token", response.body.accessToken);
+%}
+
+### 1. 등록 (정상) → 201 Created, Location 헤더
+POST {{host}}/api/companies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "(주)한빛물산",
+  "bizRegNo": "123-45-67890",
+  "companyType": "MID",
+  "creditGrade": "A-",
+  "contactName": "김담당",
+  "contactPhone": "010-1234-5678",
+  "memo": "테스트 데이터"
+}
+
+> {%
+  client.test("201 Created", () => client.assert(response.status === 201));
+  client.test("하이픈 제거 저장", () => client.assert(response.body.bizRegNo === "1234567890"));
+  client.global.set("companyId", response.body.id);
+%}
+
+### 2. 같은 사업자번호로 다시 등록 → 409 DUPLICATE_BIZ_REG_NO
+POST {{host}}/api/companies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "다른 회사",
+  "bizRegNo": "1234567890",
+  "companyType": "SMALL"
+}
+
+> {%
+  client.test("409 Conflict", () => client.assert(response.status === 409));
+  client.test("에러 코드", () => client.assert(response.body.code === "DUPLICATE_BIZ_REG_NO"));
+%}
+
+### 3. 필수값 누락 + 형식 오류 → 400, fieldErrors 3개
+POST {{host}}/api/companies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "bizRegNo": "12345",
+  "companyType": null
+}
+
+> {%
+  client.test("400 Bad Request", () => client.assert(response.status === 400));
+  client.test("fieldErrors 3개", () => client.assert(response.body.fieldErrors.length === 3));
+%}
+
+### 4. 잘못된 enum 값 → 400 INVALID_TYPE
+POST {{host}}/api/companies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "테스트",
+  "bizRegNo": "9999999999",
+  "companyType": "HUGE"
+}
+
+> {%
+  client.test("400 INVALID_TYPE", () => client.assert(response.body.code === "INVALID_TYPE"));
+%}
+
+### 5. 상세 조회 → 200
+GET {{host}}/api/companies/{{companyId}}
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("200 OK", () => client.assert(response.status === 200));
+  client.test("유형 라벨", () => client.assert(response.body.companyTypeLabel === "중견기업"));
+%}
+
+### 6. 없는 id 조회 → 404 COMPANY_NOT_FOUND
+GET {{host}}/api/companies/999999
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("404", () => client.assert(response.status === 404));
+  client.test("에러 코드", () => client.assert(response.body.code === "COMPANY_NOT_FOUND"));
+%}
+
+### 7. 숫자 자리에 문자 → 400 INVALID_TYPE
+GET {{host}}/api/companies/abc
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("400", () => client.assert(response.status === 400));
+%}
+
+### 8. 목록 + 검색 + 페이징 → 200, PageResponse 형식
+GET {{host}}/api/companies?name=한빛&page=0&size=10
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("200 OK", () => client.assert(response.status === 200));
+  client.test("검색 결과 1건 이상", () => client.assert(response.body.totalElements >= 1));
+%}
+
+### 9. 수정 → 200, 값이 바뀜
+PUT {{host}}/api/companies/{{companyId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "(주)한빛물산 수정",
+  "bizRegNo": "123-45-67890",
+  "companyType": "LARGE",
+  "creditGrade": "AA"
+}
+
+> {%
+  client.test("200 OK", () => client.assert(response.status === 200));
+  client.test("이름 변경", () => client.assert(response.body.name === "(주)한빛물산 수정"));
+%}
+
+### 10. 삭제 → 204
+DELETE {{host}}/api/companies/{{companyId}}
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("204 No Content", () => client.assert(response.status === 204));
+%}
+
+### 11. 삭제한 데이터 조회 → 404
+GET {{host}}/api/companies/{{companyId}}
+Authorization: Bearer {{token}}
+
+> {%
+  client.test("404", () => client.assert(response.status === 404));
+%}
